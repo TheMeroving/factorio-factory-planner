@@ -1,0 +1,9 @@
+{
+  "name": "precise-planner",
+  "version": "0.1.0",
+  "title": "Precise Planner",
+  "author": "meroving",
+  "description": "Pianificatore di produzione con due modalità: dalla domanda alle macchine, e dalle risorse disponibili alla produzione massima in percentuale.",
+  "factorio_version": "2.1",
+  "dependencies": ["base >= 2.1.0"]
+}
