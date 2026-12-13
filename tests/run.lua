@@ -220,21 +220,29 @@ do
   check("intere: risultato non approssimato", not res.approx)
 end
 
--- Macchine intere con intermedi: gli intermedi possono rallentare
+-- Macchine intere con intermedi: gli intermedi possono rallentare.
+-- Una macchina di inseritori fa 90/min, una di fiale 9/min: il 50/50 esatto a
+-- macchine intere è 90 + 90 (10 + 1 macchine); 180 + 180 richiederebbe 1080 ferro.
+-- Il continuo arriva a 150 + 150 usando 1.67 macchine di inseritori.
 do
   local tg = { { key = RED }, { key = INSERTER } }
-  local cont = P.solve_supply(m, tg, supply_of(900, 400), AM2)
   local int = P.solve_supply(m, tg, supply_of(900, 400), AM2, { integer = true })
-  local ct = target(cont, RED).exact + target(cont, INSERTER).exact
-  local it = target(int, RED).pieces + target(int, INSERTER).pieces
-  check("intere con intermedi: almeno 90% del continuo", it >= 0.9 * ct, it .. " vs " .. ct)
-  local ok = true
+  local mc = machines_ceil(int)
+  check("intere con intermedi: 90 fiale e 90 inseritori",
+    near(target(int, RED).pieces, 90) and near(target(int, INSERTER).pieces, 90),
+    target(int, RED).pieces .. "/" .. target(int, INSERTER).pieces)
+  check("intere con intermedi: 10 + 1 macchine dei prodotti",
+    mc["automation-science-pack"] == 10 and mc["inserter"] == 1)
+  local ok, slowed = true, false
   for _, r in ipairs(int.rows) do
-    if (r.recipe == "automation-science-pack" or r.recipe == "inserter") and not near(r.utilization, 1) then ok = false end
+    if r.recipe == "automation-science-pack" or r.recipe == "inserter" then
+      if not near(r.utilization, 1) then ok = false end
+    elseif r.utilization < 1 - 1e-6 then
+      slowed = true
+    end
   end
   check("intere con intermedi: macchine dei prodotti al 100%", ok)
-  check("intere con intermedi: rapporto vicino al 50%", math.abs(target(int, RED).pct_achieved - 50) < 5,
-    tostring(target(int, RED).pct_achieved))
+  check("intere con intermedi: qualche intermedio rallenta", slowed)
 end
 
 -- Modalità 1: 60 fiale/min + 30 ingranaggi/min
