@@ -113,3 +113,7 @@ cartella mod separata che contiene un collegamento a questo mod e a `pp-guitest`
 factorio --mod-directory <cartella> --create test.zip
 factorio --mod-directory <cartella> --load-game test.zip
 ```
+
+## Licenza
+
+MIT, vedi [LICENSE](LICENSE).
