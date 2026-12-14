@@ -61,6 +61,14 @@ local steps = {
     local m = Model.from_prototypes()
     log("PPGUI crafting=" .. serpent.line(m.machines.crafting))
     log("PPGUI smelting=" .. serpent.line(m.machines.smelting))
+    -- Stato salvato da una versione vecchia: risultato con "machines" e senza "rows".
+    storage.players = { [p.index] = { tab = 1, machine_idx = {},
+      demand = { targets = { { key = "item/iron-gear-wheel", rate = 60 } },
+                 result = { status = "optimal", machines = {}, raw = {}, excess = {} } },
+      supply = { targets = {}, entries = {} } } }
+    Gui.open(p)
+    log("PPGUI stato vecchio ok, risultato=" .. tostring(storage.players[p.index].demand.result))
+    Gui.toggle(p); storage.players = {}
     Gui.open(p); tab(p, 2)
   end,
   function(p)

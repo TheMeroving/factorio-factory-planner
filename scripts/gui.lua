@@ -37,6 +37,11 @@ local function get_model()
   return model_cache
 end
 
+-- Formato dei risultati salvati. Va aumentato quando cambia la struttura dei
+-- risultati di P.solve_demand / P.solve_supply: i risultati vecchi si scartano
+-- (gli input restano) e si ricalcolano con Calcola.
+local RESULT_FORMAT = 2
+
 local function state(player_index)
   storage.players = storage.players or {}
   local s = storage.players[player_index]
@@ -48,6 +53,14 @@ local function state(player_index)
       supply = { targets = {}, entries = {}, auto_rates = {} },
     }
     storage.players[player_index] = s
+  end
+  s.machine_idx = s.machine_idx or {}
+  s.demand = s.demand or { targets = {} }
+  s.supply = s.supply or { targets = {}, entries = {} }
+  s.supply.auto_rates = s.supply.auto_rates or {}
+  if s.result_format ~= RESULT_FORMAT then
+    s.demand.result, s.supply.result = nil, nil
+    s.result_format = RESULT_FORMAT
   end
   return s
 end
@@ -214,7 +227,7 @@ local function build_header(parent)
 end
 
 local function build_rows(pane, res, mode)
-  if not res or res.status ~= "optimal" then
+  if not res or res.status ~= "optimal" or not res.rows then
     pane.add({ type = "label", caption = { "pp.no-results" } })
     return
   end
